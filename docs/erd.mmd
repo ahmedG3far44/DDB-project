@@ -1,0 +1,50 @@
+erDiagram
+    CUSTOMERS {
+        UUID customer_id PK "DEFAULT gen_random_uuid()"
+        STRING full_name "NOT NULL"
+        STRING email UK "NOT NULL, UNIQUE"
+        STRING phone "NULL"
+        STRING kyc_status "CHECK (PENDING|VERIFIED|SUSPENDED)"
+        TIMESTAMPTZ created_at "DEFAULT now()"
+    }
+
+    ACCOUNTS {
+        UUID account_id PK "DEFAULT gen_random_uuid()"
+        UUID customer_id FK "REFERENCES customers(customer_id)"
+        STRING account_number UK "NOT NULL, UNIQUE"
+        STRING account_type "CHECK (CHECKING|SAVINGS)"
+        CHAR_3 currency "CHECK (EGP|USD|EUR)"
+        DECIMAL_18_2 balance "CHECK (balance >= 0.00)"
+        STRING status "CHECK (ACTIVE|FROZEN|CLOSED)"
+        TIMESTAMPTZ created_at "DEFAULT now()"
+        TIMESTAMPTZ updated_at "DEFAULT now()"
+    }
+
+    TRANSFERS {
+        UUID transfer_id PK "DEFAULT gen_random_uuid()"
+        UUID idempotency_key UK "NOT NULL, UNIQUE (Exactly-Once)"
+        UUID from_account_id FK "REFERENCES accounts(account_id)"
+        UUID to_account_id FK "REFERENCES accounts(account_id)"
+        DECIMAL_18_2 amount "CHECK (amount > 0.00)"
+        CHAR_3 currency "CHECK (EGP|USD|EUR)"
+        STRING status "CHECK (COMPLETED|REVERSED)"
+        STRING description "DEFAULT ''"
+        INT8 gateway_node_id "DEFAULT crdb_internal.node_id()"
+        TIMESTAMPTZ created_at "HASH-SHARDED INDEX (6 buckets)"
+    }
+
+    LEDGER_ENTRIES {
+        UUID entry_id PK "DEFAULT gen_random_uuid()"
+        UUID transfer_id FK "NULLABLE for OPENING_DEPOSIT"
+        UUID account_id FK "REFERENCES accounts(account_id)"
+        STRING entry_type "CHECK (DEBIT|CREDIT|OPENING_DEPOSIT)"
+        DECIMAL_18_2 amount "CHECK (amount > 0.00)"
+        DECIMAL_18_2 balance_after "CHECK (balance_after >= 0.00)"
+        TIMESTAMPTZ created_at "HASH-SHARDED INDEX (6 buckets)"
+    }
+
+    CUSTOMERS ||--o{ ACCOUNTS : "owns (1:N)"
+    ACCOUNTS ||--o{ TRANSFERS : "sends from_account_id (1:N)"
+    ACCOUNTS ||--o{ TRANSFERS : "receives to_account_id (1:N)"
+    TRANSFERS ||--o{ LEDGER_ENTRIES : "records DEBIT+CREDIT pair (1:2)"
+    ACCOUNTS ||--o{ LEDGER_ENTRIES : "audited by (1:N)"

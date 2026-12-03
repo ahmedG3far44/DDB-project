@@ -1,0 +1,232 @@
+{
+  "test_name": "Stress Test 2: Concurrent Insertions, Hot-Account Contention & Idempotency",
+  "experiment_2a_bulk_insertions": {
+    "workers": 16,
+    "customers_inserted": 160,
+    "accounts_inserted": 160,
+    "transfers_inserted": 320,
+    "total_write_transactions": 640,
+    "errors": 0,
+    "error_samples": [],
+    "entity_insert_elapsed_sec": 1.092,
+    "entity_insert_tps": 293.04,
+    "transfer_elapsed_sec": 2.367,
+    "transfer_tps": 135.19,
+    "combined_tps": 185.02,
+    "serialization_retries": 0,
+    "customer_latency": {
+      "min_ms": 20.65,
+      "p50_ms": 44.22,
+      "p95_ms": 74.46,
+      "p99_ms": 100.19,
+      "max_ms": 124.05,
+      "avg_ms": 46.13
+    },
+    "account_latency": {
+      "min_ms": 27.29,
+      "p50_ms": 57.55,
+      "p95_ms": 88.23,
+      "p99_ms": 113.27,
+      "max_ms": 118.71,
+      "avg_ms": 59.91
+    },
+    "transfer_latency": {
+      "min_ms": 25.84,
+      "p50_ms": 98.23,
+      "p95_ms": 195.01,
+      "p99_ms": 246.47,
+      "max_ms": 374.56,
+      "avg_ms": 108.68
+    },
+    "ops_by_gateway_node": {
+      "1": 185,
+      "2": 226,
+      "3": 229
+    },
+    "customers_by_node": {
+      "1": 45,
+      "2": 56,
+      "3": 59
+    },
+    "accounts_by_node": {
+      "1": 51,
+      "2": 53,
+      "3": 56
+    },
+    "transfers_by_node": {
+      "1": 89,
+      "2": 117,
+      "3": 114
+    }
+  },
+  "experiment_2b_hot_contention": {
+    "workers": 16,
+    "attempted_transfers": 160,
+    "succeeded_transfers": 160,
+    "errors": 0,
+    "elapsed_sec": 3.37,
+    "tps": 47.48,
+    "serialization_retries_total": 10,
+    "transactions_that_retried": 7,
+    "max_attempts_single_tx": 3,
+    "latency": {
+      "min_ms": 57.74,
+      "p50_ms": 187.85,
+      "p95_ms": 273.3,
+      "p99_ms": 2501.83,
+      "max_ms": 2565.31,
+      "avg_ms": 258.7
+    },
+    "transfers_by_gateway_node": {
+      "1": 3,
+      "2": 71,
+      "3": 86
+    },
+    "hot_a_final_balance": "100000.00",
+    "hot_b_final_balance": "100000.00",
+    "pair_sum_conserved": true
+  },
+  "experiment_2c_idempotent_storm": {
+    "unique_idempotency_keys": 10,
+    "concurrent_threads_per_key": 8,
+    "total_requests_fired": 80,
+    "http_201_created": 10,
+    "http_200_idempotent_replays": 70,
+    "errors": 0,
+    "distinct_transfers_committed": 10,
+    "src_balance_after": "9000.00",
+    "dst_balance_after": "1000.00",
+    "expected_debited": "1000.00",
+    "exactly_once_verified": true
+  },
+  "post_audit": {
+    "all_invariants_passed": true,
+    "checks": {
+      "conservation_of_money": true,
+      "double_entry_balanced": true,
+      "all_accounts_reconciled": true,
+      "zero_overdrafts": true,
+      "exact_idempotency_and_ledger_pairs": true
+    },
+    "summary": {
+      "total_account_balance": "1317400.00",
+      "negative_accounts": 0,
+      "total_customers": 174,
+      "total_accounts": 180,
+      "total_transfers": 2426,
+      "distinct_idempotency_keys": 2426,
+      "total_transfer_volume": "72462.44",
+      "total_opening_deposits": "1317400.00",
+      "total_debits": "72462.44",
+      "total_credits": "72462.44",
+      "transfer_ledger_entries": 4852
+    },
+    "unreconciled_accounts": 0,
+    "app_tx_metrics": {
+      "total_committed": 891,
+      "total_failed": 0,
+      "serialization_retries": 74,
+      "connection_failover_retries": 0
+    },
+    "tx_meta": {
+      "attempts": 1,
+      "serialization_retries": 0,
+      "failover_retries": 0,
+      "elapsed_ms": 67.32
+    }
+  },
+  "post_cluster_status": {
+    "gateway_node_id": 1,
+    "nodes": [
+      {
+        "node_id": 1,
+        "address": "127.0.0.1:26258",
+        "sql_address": "127.0.0.1:26258",
+        "is_live": true,
+        "started_at": "2026-12-03T12:49:46.005231"
+      },
+      {
+        "node_id": 2,
+        "address": "127.0.0.1:26260",
+        "sql_address": "127.0.0.1:26260",
+        "is_live": true,
+        "started_at": "2026-12-03T12:49:45.912851"
+      },
+      {
+        "node_id": 3,
+        "address": "127.0.0.1:26259",
+        "sql_address": "127.0.0.1:26259",
+        "is_live": true,
+        "started_at": "2026-12-03T13:04:01.725407"
+      }
+    ],
+    "transfers_by_gateway_node": [
+      {
+        "gateway_node_id": 1,
+        "transfer_count": 861
+      },
+      {
+        "gateway_node_id": 2,
+        "transfer_count": 1007
+      },
+      {
+        "gateway_node_id": 3,
+        "transfer_count": 558
+      }
+    ],
+    "range_leaseholders": [
+      {
+        "table_name": "accounts",
+        "lease_holder": 2,
+        "range_count": 2
+      },
+      {
+        "table_name": "accounts",
+        "lease_holder": 3,
+        "range_count": 1
+      },
+      {
+        "table_name": "customers",
+        "lease_holder": 1,
+        "range_count": 1
+      },
+      {
+        "table_name": "customers",
+        "lease_holder": 2,
+        "range_count": 2
+      },
+      {
+        "table_name": "ledger_entries",
+        "lease_holder": 1,
+        "range_count": 3
+      },
+      {
+        "table_name": "transfers",
+        "lease_holder": 1,
+        "range_count": 1
+      },
+      {
+        "table_name": "transfers",
+        "lease_holder": 2,
+        "range_count": 1
+      },
+      {
+        "table_name": "transfers",
+        "lease_holder": 3,
+        "range_count": 1
+      }
+    ],
+    "app_tx_metrics": {
+      "total_committed": 892,
+      "total_failed": 0,
+      "serialization_retries": 74,
+      "connection_failover_retries": 0
+    },
+    "tx_meta": {
+      "attempts": 1,
+      "serialization_retries": 0,
+      "failover_retries": 0,
+      "elapsed_ms": 36.95
+    }
+  }
+}

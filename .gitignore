@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.pytest_cache/
+
+# Local CockroachDB runtime data (if running without Docker)
+cockroach-data/
+node1/
+node2/
+node3/
+.local-cluster/
+
+# Temporary logs
+*.log
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
